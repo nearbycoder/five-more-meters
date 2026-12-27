@@ -87,6 +87,11 @@ async function essentials(touch){
   assert.equal(await p.textContent('#wider'),'Open a little wider')
   if(touch)await hit('#dentist [data-close]')
   else await p.keyboard.press('Escape')
+  // The first still loads on approach so it cannot starve a cold Play.
+  await p.locator('#zoom').scrollIntoViewIfNeeded()
+  await p.waitForFunction(()=>document.querySelector('#zoom img')?.naturalWidth===1600)
+  assert.match(await p.locator('#zoom img').getAttribute('src'),/nightstand\.jpg$/)
+  assert.equal(await p.locator('#film').evaluate(el=>el.poster),new URL('media/cover.jpg',base).href)
   await hit('.scene[data-scene=laundry]')
   await hit('#zoom')
   assert(await p.locator('#gallery').isVisible())

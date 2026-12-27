@@ -8,6 +8,13 @@ document.querySelector('.yardstick').innerHTML=Array.from({length:34},(_,i)=>'<s
 
 // Native modal focus and escape behavior work for keyboard, mouse and touch.
 const movie=$('film')
+// Browsers fetch a poster even inside a closed dialog with preload="none".
+// Give an immediate tap the connection while the hero is still loading.
+function loadPoster(){
+  if(!$('cinema').open&&!movie.poster)movie.poster=movie.dataset.poster
+}
+if(document.readyState==='complete')loadPoster()
+else window.addEventListener('load',loadPoster,{once:true})
 // The streaming copy uses one external caption track. Select it once
 // and respect subsequent changes through the native CC controls.
 movie.addEventListener('playing',()=>{
@@ -41,6 +48,7 @@ $('cinema').addEventListener('cancel',()=>movie.pause())
 $('cinema').addEventListener('close',()=>{
   movie.pause()
   if(movie.readyState)movie.currentTime=0
+  loadPoster()
 })
 
 const photos=Array.from(document.querySelectorAll('.scene'))
@@ -50,18 +58,28 @@ const alts=[
   'The steel hook teeters on the red switch of a clock reading six.'
 ]
 let index=0
+// Native lazy loading can fetch the gallery a full screen in advance.
+// Wait until the reader approaches it, or chooses a scene directly.
+const albumImage=new Image(1600,900)
+albumImage.alt=alts[0]
+$('zoom').prepend(albumImage)
+const waitForAlbum=new IntersectionObserver(([entry],observer)=>{
+  if(!entry.isIntersecting)return
+  if(!albumImage.src)select(index)
+  observer.disconnect()
+},{rootMargin:'64px 0px'})
+waitForAlbum.observe($('zoom'))
 function select(n){
   index=(n+photos.length)%photos.length
   const current=photos[index]
   const title=current.children[1].firstChild.textContent
   for(const [i,b] of photos.entries())b.setAttribute('aria-pressed',String(i===index))
   const src='./media/'+current.dataset.scene+'.jpg'
-  const img=$('zoom').querySelector('img')
-  img.alt=alts[index];img.src=src
+  albumImage.alt=alts[index];albumImage.src=src
   $('frame-caption').textContent='0'+(index+1)+' / 03  ·  '+title
   $('still-name').textContent=title
   if($('gallery').open){
-    $('still').alt=img.alt;$('still').src=src
+    $('still').alt=albumImage.alt;$('still').src=src
   }
 }
 photos.forEach((button,i)=>button.addEventListener('click',()=>select(i)))
