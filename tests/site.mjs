@@ -102,8 +102,9 @@ async function essentials(touch){
   }
   await p.locator('#toy').scrollIntoViewIfNeeded()
   await p.waitForFunction(()=>document.querySelector('#flex').width===1190)
+  assert.equal(await p.getByRole('button',{name:'Try a flick',exact:true}).getAttribute('id'),'toy')
   await hit('#toy')
-  assert.match(await p.textContent('#toy'),/Nice flick/)
+  assert.equal(await p.getByRole('button',{name:'Nice flick!',exact:true}).getAttribute('id'),'toy')
   await shot(p,touch?'manual-phone':'manual')
   await hit('.hero-links [data-film]')
   const video=p.locator('#film')
