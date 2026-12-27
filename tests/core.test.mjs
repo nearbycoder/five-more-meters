@@ -8,7 +8,7 @@ const module = await WebAssembly.compile(bytes)
 
 test('The Blood module exports the full host ABI and runs without host hooks', () => {
   assert.deepEqual(WebAssembly.Module.imports(module), [])
-  for (const fn of ['tape_bytes', 'tape_stage', 'tape_step', 'tape_init', 'blood_alloc']) {
+  for (const fn of ['tape_bytes', 'tape_stage', 'tape_bend', 'tape_step', 'tape_init', 'blood_alloc']) {
     assert(WebAssembly.Module.exports(module).some(e => e.name === fn))
   }
   const s = new Engine(module)
@@ -45,6 +45,28 @@ test('The deep handle route runs out of steel until the loop is lifted', () => {
   assert(deficit > 5)
   assert(flags & FX.UNLOOP)
   assert(s.won && s.touched && s.bells > 0)
+})
+
+test('The measurements on the pause screen account for every centimeter',()=>{
+  for (const id of ['thread','silent','fold','drawer','miss','gust']) {
+    take(module,id,(s,bits)=>{
+      const bends=s.bends()
+      assert(bends.every(n=>n>=-0.00001))
+      assert(Math.abs(bends.reduce((a,n)=>a+n,s.reach)-s.length)<0.00001)
+      if(id==='thread' && bits&FX.STOP)assert(bends[0]>20)
+      if(bits&FX.BUCKLE)assert(bends[3]>10||s.strain>=1)
+    })
+  }
+})
+
+test('A fixed case angle alone cannot clear the bedroom',()=>{
+  for(const mode of [0,1]){
+    for(let a=-40;a<=100;a++){
+      const s=new Engine(module,mode)
+      for(let frame=0;frame<2150&&!s.runs;frame++)s.step(a/100,true,false)
+      assert(s.farthest<s.goal)
+    }
+  }
 })
 
 test('The false snooze is followed by a full return and a mug strike', () => {

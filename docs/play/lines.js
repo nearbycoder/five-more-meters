@@ -1,0 +1,27 @@
+// [Caption, duration in seconds]. Voiced by the sleeper.
+export const LINES = {
+  "stop-time": ["My son moves out at seven. So I’ve decided to stop time.", 5.13],
+  "pillow": ["The alarm is four meters eighty from my pillow.", 4.63],
+  "thumb": ["I have a tape measure. And absolutely no intention of getting up.", 7.55],
+  "swallow": ["Kit painted that swallow when he was eight.", 3.47],
+  "handle": ["The handle won’t take a finger. It might take a hook.", 6.58],
+  "shirt": ["Remember when that shirt fit us both?", 2.81],
+  "june": ["He outgrew me last June. I made him stand on the level bit.", 5.68],
+  "toolbox": ["I put a tape like this in his toolbox.", 4.1],
+  "door": ["I left it open at the width of our front door.", 4.98],
+  "other": ["He’ll know which end to hold. I used to hold the other.", 5.97],
+  "pull": ["Hang on. What’s pulling on the clock?", 4.49],
+  "his-hook": ["That’s his hook. From the other room.", 4.9],
+  "steal": ["We both set out to steal five more minutes.", 4.89],
+  "there": ["And there he is, holding the other end.", 3.45],
+  "kettle": ["I’m going to put the kettle on.", 2.42],
+  "morning": ["Good morning to you too, mug.", 1.96],
+  "bed": ["Back to bed, then.", 1.45],
+  "again": ["Well. We measured the room again.", 3.8],
+  "no": ["The tape says five. The clock says no.", 4.86],
+  "still": ["That’s fine. I still got a thumb.", 2.92],
+  "caught": ["Oh! Caught it on the drawer.", 2.93],
+  "weight": ["The laundry’s finally pulling its weight.", 3.56],
+  "mug": ["Didn’t even wake the mug.", 2.58],
+  "crease": ["That crease is getting awfully white.", 3.73]
+}

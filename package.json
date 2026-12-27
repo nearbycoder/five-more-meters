@@ -11,7 +11,11 @@
     "check": "./tools/blood.sh check && ./tools/blood.sh lint",
     "test": "./tools/blood.sh test && npm run build && node --test tests/*.test.mjs",
     "test:web": "node tests/player.mjs",
-    "trailer": "node tools/trailer.mjs"
+    "trailer": "node tools/trailer.mjs",
+    "stills": "node tools/stills.mjs",
+    "test:site": "node tests/site.mjs",
+    "test:real": "node tests/realtime.mjs",
+    "fonts": "node tools/fonts.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "6.0.0",

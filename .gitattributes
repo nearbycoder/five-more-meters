@@ -1,0 +1,7 @@
+*.webp binary
+*.jpg binary
+*.mp3 binary
+*.mp4 binary
+*.woff2 binary
+*.wasm binary
+docs/fonts/*-OFL.txt -whitespace

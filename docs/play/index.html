@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111825">
+  <meta name="description" content="Stay in bed. Get the hook to the alarm. A single-player physics game about the five minutes before moving day.">
+  <meta property="og:title" content="Play Five More Meters">
+  <meta property="og:description" content="Five meters of tape. One red button. No getting up.">
+  <meta property="og:image" content="https://nearbycoder.github.io/five-more-meters/media/cover.jpg">
+  <title>Play Five More Meters</title>
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../art/room.webp" as="image">
+  <link rel="stylesheet" href="../common.css">
+  <link rel="stylesheet" href="./player.css">
+</head>
+<body data-scene="boot">
+  <main id="game" aria-label="Five More Meters">
+    <canvas id="room" aria-label="Bedroom with a spring tape measure, mug, laundry, key and alarm clock" tabindex="-1"></canvas>
+    <div id="topbar">
+      <a href="../" id="home" class="round" aria-label="Back to the website" title="Back to the website" data-icon="back"></a>
+      <div id="area">
+        <span class="mono" id="chapter">01 / 03</span>
+        <h2 id="scene-name">The nightstand</h2>
+      </div>
+      <div id="measure" aria-label="Tape and room diagram">
+        <div id="readings">
+          <div><b id="paid">0.00</b> <span> / 5.00 m</span></div>
+          <span id="cost">0 cm in bends</span>
+          <div class="remaining"><span id="gap">4.80 m</span> to go</div>
+        </div>
+        <div id="map" aria-hidden="true">
+          <div id="path"><span id="spent"></span><span id="advance"></span><span id="needle"></span></div>
+          <i data-icon="bed" style="--x:0%"></i><i data-icon="mug" style="--x:22%"></i>
+          <i data-icon="fan" style="--x:53%"></i>
+          <i class="finish" data-icon="clock" style="--x:96%"></i>
+        </div>
+      </div>
+      <div id="tools">
+        <button class="round" id="audio" aria-label="Mute" title="Mute (M)" data-icon="sound"></button>
+        <button class="round" id="screen" aria-label="Enter fullscreen" title="Fullscreen" data-icon="full"></button>
+        <button class="round" id="retry" title="Retry (R)" aria-label="Retry" data-icon="restart"></button>
+        <button class="round" id="pause" title="Pause (Esc)" aria-label="Pause" data-icon="pause"></button>
+      </div>
+    </div>
+    <section id="start" aria-labelledby="title">
+      <h1 id="title"><img src="../art/lettering.webp" alt="Five More Meters"></h1>
+      <div class="start-actions">
+        <p id="promise">The alarm is 4.80 m away. Stay in bed.</p>
+        <div id="choices">
+          <button class="btn gold" id="go" disabled><span data-icon="play"></span><span id="go-label">Winding up…</span></button>
+          <button class="btn soft" id="challenge" hidden><span data-icon="fan"></span>Headwind</button>
+        </div>
+        <div class="tiny-actions">
+          <button id="learn"><span data-icon="book"></span>How to play</button>
+          <button id="settings"><span data-icon="gear"></span>Settings</button>
+        </div>
+        <div id="record" class="mono"></div>
+      </div>
+    </section>
+    <div id="hud">
+      <div id="callout" aria-live="polite" hidden></div>
+      <div id="snooze" hidden><span>Snooze</span><meter id="pressure" min="0" max="1" value="0"></meter></div>
+      <div id="direction" aria-hidden="true">
+        <span class="tilt-stop">+</span><i></i><span class="tilt-stop">−</span>
+      </div>
+      <div id="coach"><span id="action-icon" data-icon="feed"></span><span id="hint"></span></div>
+      <div class="technique" aria-hidden="true">
+        <span id="hand-angle"><span class="dial-needle"></span></span>
+        <span id="input-help"></span>
+      </div>
+      <div id="pad">
+        <div id="lever" role="slider" aria-label="Angle" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+          <span class="tip-up">▲</span><i></i><span class="tip-down">▼</span>
+        </div>
+        <div class="thumbs">
+          <button id="brake" aria-pressed="false"><span data-icon="brake"></span><span id="brake-label">Brake</span></button>
+          <button id="feed"><span data-icon="feed"></span>Feed</button>
+        </div>
+      </div>
+    </div>
+    <div id="voice" role="status" aria-live="polite" hidden></div>
+    <div id="sub" class="mono" hidden></div>
+    <div id="curtain" hidden>
+      <div class="letterbox"></div>
+      <p>6:05 <small>AM</small></p>
+      <button class="btn soft" id="skip">Skip <span data-icon="arrow"></span></button>
+    </div>
+    <section class="sheet" id="modal" hidden aria-modal="true" role="dialog" aria-labelledby="heading">
+      <div class="paper" id="note">
+        <button id="dismiss" class="round" aria-label="Close" data-icon="close"></button>
+        <p id="kicker" class="mono"></p>
+        <h2 id="heading"></h2>
+        <div id="contents"></div>
+      </div>
+    </section>
+    <div id="issue" role="alert" hidden>
+      <h2>One moment.</h2><p id="failure"></p><button class="btn gold" id="reload">Try again</button>
+    </div>
+    <noscript>To play Five More Meters, enable JavaScript and WebAssembly.</noscript>
+  </main>
+  <script type="module" src="./player.js"></script>
+</body>
+</html>

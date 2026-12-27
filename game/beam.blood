@@ -82,6 +82,23 @@ priv fn cost(s: Run, i: u64) -> f64 {
     std.f64.sqrt(DX * DX + sq(s.y[i] - s.y[i - 1]) + depth * depth)
 }
 
+// Report how much of the spool each part of the room is using above its
+// horizontal distance. Use the solved arclength, including the depth of a
+// trip through the handle. Keep the local buckle separate so the four
+// numbers always add back up to the paid length minus horizontal reach.
+@export("tape_bend")
+pub fn bend(s: Run, part: u32) -> f64 {
+    let used = max(0.0, s.balance - s.slack)
+    let first = if s.reach < 142.5 { used } else { min(used, s.arc[57] - 142.5) }
+    let middle = if s.reach < 330.0 { used } else { min(used, s.arc[132] - 330.0) }
+    match part {
+        0 => first,
+        1 => middle - first,
+        2 => used - middle,
+        _ => s.slack,
+    }
+}
+
 priv fn solve(mut s: Run) -> u32 {
     let bits: u32 = 0
     let old = s.reach

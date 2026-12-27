@@ -142,7 +142,8 @@ priv fn consequences(mut s: Run) -> u32 {
         s.loop_lift = 0.0
         s.whip = 0.0
         s.slack = 0.0
-        s.touched = 0.0
+        // A return is part of the same timed run. The mug remembers until
+        // an explicit retry, just as the scorecard remembers every clink.
         s.supports = 0.0
         s.caught = 0.0
         s.vault = 0.0

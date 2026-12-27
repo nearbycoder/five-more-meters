@@ -38,6 +38,7 @@ test "neutral feed reaches mug, warns, folds and snaps to the pillow" {
     }
     assert s.runs == 1.0 && s.length == 0.0
     assert seen & MUG > 0 && s.bells == 1.0 && seen & SPRING > 0
+    assert s.touched == 1.0
 }
 
 test "cuff follows the fan on a 660 tick period" {
@@ -70,6 +71,8 @@ test "full run with only pitch, feed and brake" {
             else if i < 1828 { 1.0 } else { -0.74 }
         let e = step(mut s, target, 1, if i < 1828 { 0 } else { 1 })
         assert s.length <= LENGTH && s.reach <= s.length + 0.001
+        let paid = s.reach + bend(s, 0) + bend(s, 1) + bend(s, 2) + bend(s, 3)
+        assert std.f64.abs(s.length - paid) < 0.000001
         if e & CLICK > 0 { break }
     }
     assert s.won > 0.0 && s.quiet > 0.0
