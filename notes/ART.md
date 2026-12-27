@@ -4,7 +4,7 @@ The first painting set the palette and materials. Built-in OpenAI ImageGen then 
 
 The visual target was a room small enough to pick up. Old cloth, edge wear and a thumbprint finish catch a low strip of amber light. The swallow repeats on a mug, a key, the shirt, the moving boxes and the last two cups. A second color of steel comes into the last shot from the other side.
 
-[Room](../docs/play/room.js) draws sprites, occlusion, window light, motes and a moving mesh ribbon. It lights the actual clock segments and draws the disappearing red gap and white crease. Its source rectangles are in the `sheet` table. The fan, hook and cuff move independently. [Site](../docs/site.js) drives the separate playful field guide. The project’s own SVGs include [Sir Molar](../docs/art/knight.svg), [the clock](../docs/mark.svg) and [interface symbols](../docs/icons.js).
+[Room](../docs/play/room.js) draws sprites, occlusion, window light, motes and a moving mesh ribbon. It lights the actual clock segments and draws the disappearing red gap and white crease. Its source rectangles are in the `sheet` table. The fan, hook and cuff move independently. [Site](../docs/site.js) drives the separate playful field guide. The project’s own SVGs include [Sir Clove](../docs/art/knight.svg), [the clock](../docs/mark.svg) and [interface symbols](../docs/icons.js).
 
 ## Production files
 

@@ -76,11 +76,15 @@ async function essentials(touch){
     await p.keyboard.press('Enter')
   }
   assert(await p.locator('#dentist').isVisible())
+  assert.equal(await p.textContent('#dentist-line'),'Sir Clove will see you now.')
   await hit('#wider')
   assert.match(await p.textContent('#dentist-line'),/shield/)
   await shot(p,touch?'knight-phone':'knight')
   await hit('#wider')
   assert.match(await p.textContent('#dentist-line'),/flossing/)
+  await hit('#wider')
+  assert.equal(await p.textContent('#dentist-line'),'Sir Clove will see you now.')
+  assert.equal(await p.textContent('#wider'),'Open a little wider')
   if(touch)await hit('#dentist [data-close]')
   else await p.keyboard.press('Escape')
   await hit('.scene[data-scene=laundry]')
@@ -116,6 +120,10 @@ async function essentials(touch){
     mode:v.textTracks[0].mode,playing:!v.paused,error:v.error?.message||null}))
   assert(!data.error&&data.playing&&data.duration>=47.9&&data.duration<48.2&&data.videoWidth===1920,JSON.stringify(data))
   assert.equal(data.mode,'showing')
+  const speeds=await video.evaluate(v=>Array.from(v.textTracks[0].cues,cue=>
+    cue.text.length/(cue.endTime-cue.startTime)))
+  assert.equal(speeds.length,19)
+  assert(Math.max(...speeds)<=20,'Every caption should stay within 20 characters per second')
   await video.evaluate(v=>v.currentTime=32.63)
   await p.waitForFunction(()=>document.querySelector('#film').textTracks[0].activeCues?.[0]?.text.includes('mug rings'))
   await shot(p,touch?'film-phone':'film')
@@ -131,7 +139,7 @@ async function essentials(touch){
   console.log('✓',touch?'Tap':'Desktop','eggs, guide, gallery, playback, seeking, '+data.cues+' caption cues, direct Play')
 }
 async function media(){
-  const paths=['play/blade.wasm','media/cover.jpg','media/social.jpg','media/nightstand.jpg','media/laundry.jpg','media/clock.jpg','media/crease.jpg','media/trailer.en.vtt','media/trailer.mp4','voice/stop-time.mp3']
+  const paths=['play/blade.wasm','art/knight.svg','media/cover.jpg','media/social.jpg','media/nightstand.jpg','media/laundry.jpg','media/clock.jpg','media/crease.jpg','media/trailer.en.vtt','media/trailer.mp4','voice/stop-time.mp3']
   for(const path of paths){
     const r=await fetch(new URL(path,base),{headers:{Origin:'https://games.nearbycoder.com'}})
     assert.equal(r.status,200,path)
@@ -139,6 +147,7 @@ async function media(){
     const local=await readFile('docs/'+path)
     const served=Buffer.from(await r.arrayBuffer())
     assert(served.equals(local),'Mismatched release file '+path)
+    if(path==='art/knight.svg')assert.match(served.toString(),/<title>[^<]*Sir Clove/)
     if(path.endsWith('.mp4')){
       assert.match(r.headers.get('content-type'),/^video\/mp4/)
       assert(served.indexOf('moov')>=0&&served.indexOf('moov')<served.indexOf('mdat'),'Fast start MP4')

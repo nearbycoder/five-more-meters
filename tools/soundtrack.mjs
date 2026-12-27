@@ -34,14 +34,14 @@ const effects=[
   ['beep',40.13,-13],['click',41.24,-1],['ring',44.39,-4]
 ]
 const subs=[
-  [0,.68,'[ Alarm beeps. Plucked strings. ]'],
+  [0,.68,'[Alarm beeps]'],
   [10.01,11.84,'[ Beeping and a metallic stop ]'],
-  [15.88,17.32,'[ Steel buckles. The tape snaps back. ]'],
+  [15.88,17.32,'[Steel snaps back]'],
   [17.44,19.2,'[ The brake clicks ]'],
-  [21.38,22.56,'[ Cloth flaps in the fan ]'],
+  [21.38,22.56,'[Fan flaps cloth]'],
   [22.85,25.58,'[ A whir, a knock, then a springing twang ]'],
-  [30.12,31.27,'[ The alarm goes quiet ]'],
-  [31.28,32.48,'[ Alarm resumes. The tape reels in. ]'],
+  [30.12,31.27,'[Alarm stops]'],
+  [31.28,32.48,'[Beep. Tape reels in]'],
   [32.50,34.94,'[ The mug rings ]'],
   [41.04,43.6,'[ Music swells ]'],
   [44.34,46.4,'[ A final clink ]']

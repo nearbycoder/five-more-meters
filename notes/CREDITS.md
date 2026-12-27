@@ -4,7 +4,7 @@
 
 ## Pictures
 
-The [art book](ART.md) records the ImageGen workflow, the prompts and the shipped images. All illustration inputs came from original imagery for this game. The renderer supplies the flowing strip, numerical markings, illuminated digits, highlights, folds, shadows, shifting clothes, dial, fan animation and moving contacts. SVG interface drawings, stars, Sir Molar and his dental patient were drawn directly in source. Screens from the OpenGame Game UI Database informed the study of sparse HUDs and paper menus. No reference screenshots are bundled.
+The [art book](ART.md) records the ImageGen workflow, the prompts and the shipped images. All illustration inputs came from original imagery for this game. The renderer supplies the flowing strip, numerical markings, illuminated digits, highlights, folds, shadows, shifting clothes, dial, fan animation and moving contacts. SVG interface drawings, stars, Sir Clove and his dental patient were drawn directly in source. Screens from the OpenGame Game UI Database informed the study of sparse HUDs and paper menus. No reference screenshots are bundled.
 
 ## Recordings
 

@@ -148,7 +148,7 @@ $('bookmark').onclick=()=>{$('dentist').showModal()}
 $('wider').onclick=()=>{
   wider=(wider+1)%3
   const ending=[
-    ['Sir Molar will see you now.','Open a little wider'],
+    ['Sir Clove will see you now.','Open a little wider'],
     ['A thorn, a sheep and… my shield!','Give it a polish'],
     ['All clear. No flossing with knights.','One more checkup']
   ][wider]
