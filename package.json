@@ -15,7 +15,8 @@
     "stills": "node tools/stills.mjs",
     "test:site": "node tests/site.mjs",
     "test:real": "node tests/realtime.mjs",
-    "fonts": "node tools/fonts.mjs"
+    "fonts": "node tools/fonts.mjs",
+    "test:release": "node tests/release.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "6.0.0",
