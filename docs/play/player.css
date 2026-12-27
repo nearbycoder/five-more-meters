@@ -300,3 +300,26 @@ body:not([data-scene=play],[data-scene=end]) :is(#voice,#sub){display:none}
   [data-scene=bends] #contents .tip{margin-top:7px}
   [data-scene=bends] #note{padding:16px 22px}
 }
+/* Keep all three choices in reach on short landscape screens. */
+@media(min-width:520px) and (orientation:landscape) and (max-height:550px){
+  [data-scene=won] #note{width:min(740px,96vw);padding:20px 24px}
+  [data-scene=won] #kicker{float:right;line-height:28px}
+  [data-scene=won] #heading{font-size:26px;margin:0 0 12px}
+  [data-scene=won] #contents{display:grid;grid-template-columns:1.04fr 1fr;gap:0 24px;align-content:start}
+  [data-scene=won] #contents .objective{grid-area:1/1;margin:0}
+  [data-scene=won] #score{grid-area:2/1/4/2;width:100%;align-self:start;padding:9px 0;margin:10px 0 5px}
+  [data-scene=won] #score strong{font-size:23px}
+  [data-scene=won] #contents .award{grid-area:4/1;margin:0}
+  [data-scene=won] #contents p:last-of-type{grid-area:1/2}
+  [data-scene=won] #wind{grid-area:2/2}
+  [data-scene=won] .rowbtns{grid-area:3/2}
+  [data-scene=won] #contents .btn{margin-top:10px;min-height:40px;padding:8px;font-size:15px}
+}
+@media(min-width:520px) and (max-width:620px) and (orientation:landscape) and (max-height:550px){
+  [data-scene=won] #note{padding:17px 20px 21px}
+  [data-scene=won] #heading{font-size:23px}
+  [data-scene=won] #kicker{font-size:10px;letter-spacing:.03em}
+  [data-scene=won] #contents{column-gap:17px}
+  [data-scene=won] #contents p{font-size:14px}
+  [data-scene=won] #contents .btn{font-size:14px}
+}
