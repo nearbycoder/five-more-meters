@@ -1,0 +1,173 @@
+// Inextensible strip model. We sample a delayed, driven cantilever on a
+// 2.5 cm horizontal mesh and project it onto unilateral contact constraints.
+// A second pass spends the actual arclength from the spool. Spare material
+// at a blocked end goes into a local buckle. This keeps the hook on the
+// correct side of thin obstacles even in the middle of a fast return.
+namespace snooze
+
+priv fn solve_shape(mut s: Run, last: u64) {
+    let strength = if s.mode == 1.0 { 12.0 } else { 6.8 }
+    let bow = if s.cuff > 0.0 { 5.4 } else { 18.5 }
+    let t = s.time.to_u64() + 128
+    let taut = ramp((s.length - 357.0) / 122.0)
+    let crown = ramp((s.length - 126.0) / 52.0)
+    for i in 0..=last {
+        let x = i.to_f64() * DX
+        let signal = s.signals[(t - (x * 0.185).to_u64()) % 128]
+        let angle = 3.6 + ramp(x / 76.0) * 21.2
+        let fall = ramp(x / 164.0) * 5.9 - ramp(x / 50.0) * 1.6
+        let sail = near(x, 296.0, 105.0)
+        let gust = s.wind * strength - bow + s.vault * 26.0
+        // Near full extension the draw spring tensions the middle of the
+        // span. Motion moves to the free ends instead of accumulating
+        // a second roomful of slack at every occupied support.
+        let center = ramp(x / 85.0) * ramp((s.goal - x) / 76.0)
+        let loaded = center * taut
+        let free = angle * signal - fall + crown * 6.4 * near(x, 113.0, 84.0)
+        let pressure = 15.0 + near(x, 112.0, 70.0) * 2.1
+        let height = free * (1.0 - loaded) + pressure * loaded + sail * gust * (1.0 - loaded * 0.77)
+        let lower: f64 = -80.0
+        let upper: f64 = 80.0
+        if s.reach >= 22.5 && x >= 22.5 && x <= 65.0 { lower = -1.0 }
+        if s.reach >= 87.5 && x >= 87.5 && x <= 132.5 {
+            if s.handle > 0.0 {
+                let path = -9.0 - 6.0 * near(x, 102.5, 15.0) + 7.0 * ramp((x - 112.5) / 20.0)
+                lower = path
+                upper = path + 0.3
+            } else {
+                lower = 12.0
+            }
+        }
+        if s.reach >= 152.5 && x >= 152.5 && x <= 187.5 { lower = -3.0 }
+        if s.reach >= 205.0 && x >= 205.0 && x <= 222.5 { upper = 10.0 }
+        if s.reach >= 260.0 && x >= 260.0 && x <= 282.5 && s.cuff > 0.0 { lower = s.sleeve }
+        if s.reach >= 330.0 && x >= 330.0 && x <= 387.5 { lower = 8.0 }
+        if s.reach >= 362.5 && x >= 362.5 && x <= 375.0 { upper = 13.5 }
+        if s.reach >= 392.5 && x >= 392.5 && x <= 442.5 { lower = 14.5 }
+        if s.reach >= s.goal - 25.0 && x >= s.goal - 25.0 { lower = 9.5 }
+        if s.reach >= s.goal && x >= s.goal && x <= s.goal + 15.0 {
+            lower = BAR - 2.4 * s.pressure
+        }
+        s.floor_y[i] = lower
+        s.y[i] = clamp(height, lower, upper)
+    }
+    // Tension rounds sharp turns at contact edges. A pair of directional
+    // sweeps bounds the local slope, then a bending pass spreads curvature.
+    let back = last
+    while back > 1 {
+        let j = back - 1
+        s.y[j] = clamp(s.y[j], s.y[back] - 1.42, s.y[back] + 1.42)
+        back = j
+    }
+    for i in 1..=last {
+        s.y[i] = clamp(s.y[i], s.y[i - 1] - 1.42, s.y[i - 1] + 1.42)
+    }
+    for _pass in 0..7 {
+        let prev = s.y[0]
+        for j in 1..last {
+            let h = s.y[j]
+            let center = (prev + 2.0 * h + s.y[j + 1]) * 0.25
+            let upper = if j >= 82 && j <= 89 && s.reach >= 205.0 { 10.0 }
+                else if j >= 145 && j <= 150 && s.reach >= 362.5 { 13.5 } else { 80.0 }
+            s.y[j] = clamp(center, s.floor_y[j], upper)
+            prev = h
+        }
+    }
+}
+
+// One of the few places where depth matters is the path behind the mug.
+// The return through its handle runs 15 cm into and out of the page.
+priv fn cost(s: Run, i: u64) -> f64 {
+    let depth: f64 = if s.handle > 0.0 && ((i >= 36 && i <= 39) || (i >= 49 && i <= 52)) { 3.75 } else { 0.0 }
+    std.f64.sqrt(DX * DX + sq(s.y[i] - s.y[i - 1]) + depth * depth)
+}
+
+priv fn solve(mut s: Run) -> u32 {
+    let bits: u32 = 0
+    let old = s.reach
+    let previous = s.block
+    if s.handle > 0.0 && old > 139.0 && s.brake > 0.0 && s.pitch > 0.78 {
+        s.loop_lift += 1.0
+        if s.loop_lift >= 39.0 {
+            s.handle = 0.0
+            s.loop_lift = 0.0
+            bits = bits | UNLOOP
+        }
+    } else {
+        s.loop_lift = 0.0
+    }
+    let bleed = if previous > 0.0 { 0.32 } else if s.brake > 0.0 { 0.42 } else { 0.78 }
+    s.slack = clamp(s.slack - bleed, 0.0, s.length)
+    let usable = s.length - s.slack
+    let last = min(201.0, 22.0 + usable / DX).to_u64()
+    solve_shape(mut s, last)
+    s.arc[0] = 0.0
+    let next: u64 = 1
+    let hit: f64 = 0.0
+    let end: f64 = 0.0
+    let tip = s.y[0]
+    let unused: f64 = 0.0
+    let now_rim = false
+    let support: u32 = 0
+    for i in 1..=last {
+        let x = i.to_f64() * DX
+        let step_cost = cost(s, i)
+        let before = s.arc[i - 1]
+        s.arc[i] = before + step_cost
+        let portion = clamp((usable - before) / step_cost, 0.0, 1.0)
+        end = x - DX + portion * DX
+        tip = s.y[i - 1] + (s.y[i] - s.y[i - 1]) * portion
+        if portion < 1.0 { break }
+
+        if next <= 10 && x >= leading(next, s.goal) {
+            let plane = surface(next, s.sleeve)
+            if old < x && s.speed >= 0.0 && s.whip == 0.0 {
+                if next == 5 {
+                    // The cuff can either catch you, or pass harmlessly behind you.
+                    if s.cuff < 1.0 && tip <= plane + 5.0 && tip >= plane - 6.5 {
+                        s.cuff = 1.0
+                        bits = bits | CUFF
+                    }
+                } else if next == 2 && tip <= -5.5 && tip >= -13.5 {
+                    s.handle = 1.0
+                    bits = bits | chime(mut s)
+                } else if ((next == 4 || next == 7) && tip > plane + 0.35) || (next != 4 && next != 7 && tip < plane - 0.35) {
+                    hit = next.to_f64()
+                    if next == 2 {
+                        now_rim = true
+                        if previous != 2.0 { bits = bits | chime(mut s) }
+                    }
+                    end = x - 0.01
+                    unused = usable - s.arc[i]
+                    break
+                }
+            }
+            next += 1
+        }
+        if i == 18 && tip <= -0.63 { support = support | 1 }
+        if i >= 35 && i <= 53 && (tip <= 12.19 || s.handle > 0.0) {
+            now_rim = true
+            support = support | 2
+        }
+        if i == 68 && tip <= -2.68 { support = support | 4 }
+        if i == 108 && s.cuff > 0.0 { support = support | 8 }
+        if i == 144 && tip <= 8.3 { support = support | 16 }
+        if i == 167 && tip <= 14.8 { support = support | 32 }
+    }
+    if s.speed < -90.0 && old >= 132.5 && end < 132.5 {
+        bits = bits | chime(mut s)
+    } else if now_rim && s.rim < 1.0 && hit != 2.0 {
+        bits = bits | chime(mut s)
+    }
+    s.rim = flag(now_rim)
+    if end < 87.4 { s.handle = 0.0 }
+    if end < 253.0 { s.cuff = 0.0 }
+    s.contact = support.to_f64()
+    s.supports = (s.supports.to_u32() | support).to_f64()
+    s.reach = end
+    s.tip = tip
+    s.block = hit
+    s.slack = min(s.length, s.slack + unused)
+    s.balance = s.length - end
+    bits
+}

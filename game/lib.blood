@@ -1,0 +1,186 @@
+// One player. Distances are in centimeters, +y is up, time is in 120 Hz ticks.
+// All mutable state lives in this record. No wall clock, host random or JS callbacks.
+namespace snooze
+
+priv const RATE: f64 = 120.0
+priv const DX: f64 = 2.5
+priv const LENGTH: f64 = 500.0
+priv const BAR: f64 = 15.0
+
+// A hit is an edge, not a level. A single tick can emit several sounds.
+priv const MUG: u32 = 1
+priv const STOP: u32 = 2
+priv const WARN: u32 = 4
+priv const BUCKLE: u32 = 8
+priv const SPRING: u32 = 16
+priv const BRAKE: u32 = 32
+priv const DRAWER: u32 = 64
+priv const CUFF: u32 = 128
+priv const LOST: u32 = 256
+priv const MUTED: u32 = 512
+priv const MISSED: u32 = 1024
+priv const CLICK: u32 = 2048
+priv const UNLOOP: u32 = 4096
+priv const TAP: u32 = 8192
+priv const SAVED: u32 = 16384
+priv const VAULT: u32 = 32768
+
+// Packed as doubles for a stable, zero-copy view in the renderer.
+// The browser saves only the prefix through 'signals'. The last three
+// buffers are the current beam, its material coordinates and its contact bounds.
+@repr(C)
+pub struct Run {
+    time: f64 = 0.0
+    mode: f64 = 0.0
+    goal: f64 = 480.0
+    length: f64 = 0.0
+    speed: f64 = 0.0
+    reach: f64 = 0.0
+    tip: f64 = 0.0
+    pitch: f64 = 0.0
+    pulse: f64 = 0.0
+    motor: f64 = 0.0
+    brake: f64 = 0.0
+    wind: f64 = 0.0
+    sleeve: f64 = 0.0
+    block: f64 = 0.0
+    blocked_for: f64 = 0.0
+    strain: f64 = 0.0
+    slack: f64 = 0.0
+    crease: f64 = 0.0
+    folded: f64 = 0.0
+    whip: f64 = 0.0
+    caught: f64 = 0.0
+    vault: f64 = 0.0
+    handle: f64 = 0.0
+    loop_lift: f64 = 0.0
+    touched: f64 = 0.0
+    ringing: f64 = 0.0
+    rim: f64 = 0.0
+    cuff: f64 = 0.0
+    contact: f64 = 0.0
+    pressure: f64 = 0.0
+    quiet: f64 = 0.0
+    won: f64 = 0.0
+    chapter: f64 = 0.0
+    farthest: f64 = 0.0
+    span_best: f64 = 0.0
+    runs: f64 = 0.0
+    bells: f64 = 0.0
+    rescues: f64 = 0.0
+    lost_cm: f64 = 0.0
+    supports: f64 = 0.0
+    balance: f64 = 0.0
+    silence: f64 = 0.0
+    start: f64 = 0.0
+    signals: [f64; 128] = [0.0; 128]
+    y: [f64; 202] = [0.0; 202]
+    arc: [f64; 202] = [0.0; 202]
+    floor_y: [f64; 202] = [0.0; 202]
+}
+
+priv fn min(a: f64, b: f64) -> f64 { if a < b { a } else { b } }
+priv fn max(a: f64, b: f64) -> f64 { if a > b { a } else { b } }
+priv fn clamp(x: f64, lo: f64, hi: f64) -> f64 { min(hi, max(lo, x)) }
+priv fn ramp(x: f64) -> f64 {
+    let k = clamp(x, 0.0, 1.0)
+    k * k * (3.0 - 2.0 * k)
+}
+priv fn sq(x: f64) -> f64 { x * x }
+priv fn near(x: f64, c: f64, radius: f64) -> f64 {
+    ramp(1.0 - std.f64.abs(x - c) / radius)
+}
+priv fn flag(x: bool) -> f64 { if x { 1.0 } else { 0.0 } }
+
+@export("tape_bytes")
+pub fn bytes() -> u32 { std.mem.size_of<Run>().to_u32() }
+
+@export("tape_init")
+pub fn init(mut s: Run, mode: u32) {
+    s = Run {}
+    if mode == 1 {
+        s.mode = 1.0
+        s.goal = 472.5
+    }
+}
+
+// The case is a driven boundary condition. Faster changes in angle send a
+// stronger, short-lived traveling bend, distinguishable from sustained lift.
+priv fn drive(mut s: Run, aim: f64) {
+    let change = clamp((clamp(aim, -1.0, 1.0) - s.pitch) * 0.19, -0.078, 0.078)
+    s.pitch += change
+    let fast = change - clamp(change, -0.014, 0.014)
+    s.pulse = clamp(s.pulse * 0.946 + fast * 1.38, -0.62, 1.1)
+    s.signals[s.time.to_u64() % 128] = s.pitch + s.pulse
+    // Deterministic five-and-a-half-second fan sweep. The shirt trails the air.
+    let phase = s.time * 0.009519977738150888
+    s.wind = std.f64.sin(phase)
+    s.sleeve = 1.5 + 9.5 * std.f64.sin(phase - 0.56)
+    s.vault *= 0.982
+}
+
+// Geometry used by both the solver and the stage. Numbers identify solid
+// leading edges (the sock has a ceiling instead of a floor).
+priv fn leading(id: u64, goal: f64) -> f64 {
+    match id {
+        1 => 22.5,
+        2 => 87.5,
+        3 => 152.5,
+        4 => 205.0,
+        5 => 260.0,
+        6 => 330.0,
+        7 => 362.5,
+        8 => 392.5,
+        9 => goal - 25.0,
+        _ => goal,
+    }
+}
+
+priv fn trailing(id: u64, goal: f64) -> f64 {
+    match id {
+        1 => 65.0,
+        2 => 132.5,
+        3 => 187.5,
+        4 => 222.5,
+        5 => 282.5,
+        6 => 387.5,
+        7 => 375.0,
+        8 => 442.5,
+        9 => goal + 27.5,
+        _ => goal + 15.0,
+    }
+}
+
+priv fn surface(id: u64, cuff: f64) -> f64 {
+    match id {
+        1 => -1.0,
+        2 => 12.0,
+        3 => -3.0,
+        4 => 10.0,
+        5 => cuff,
+        6 => 8.0,
+        7 => 13.5,
+        8 => 14.5,
+        9 => 9.5,
+        _ => BAR,
+    }
+}
+
+@export("tape_stage")
+pub fn stage(s: Run, id: u32, axis: u32) -> f64 {
+    let n = id.to_u64()
+    if axis == 0 { leading(n, s.goal) }
+    else if axis == 1 { trailing(n, s.goal) }
+    else { surface(n, s.sleeve) }
+}
+
+@export("tape_step")
+pub fn step(mut s: Run, aim: f64, feed: u32, clamp_blade: u32) -> u32 {
+    if s.won > 0.0 { return 0 }
+    s.time += 1.0
+    drive(mut s, aim)
+    let events = spool(mut s, feed > 0, clamp_blade > 0)
+    events = events | solve(mut s)
+    events = events | consequences(mut s)
+    events
+}

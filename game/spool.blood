@@ -1,0 +1,151 @@
+namespace snooze
+
+// The catch is not a checkpoint. Release it with a dive or feed into it
+// for a few frames and the blade straightens and launches over the gap.
+priv fn spool(mut s: Run, feed: bool, brake: bool) -> u32 {
+    let bits: u32 = 0
+    if brake && s.brake == 0.0 {
+        bits = bits | BRAKE
+        if s.speed < -92.0 {
+            s.slack = min(s.length * 0.21, s.slack + min(6.0, -s.speed * 0.012))
+            s.rescues += 1.0
+            bits = bits | SAVED
+        }
+    }
+    s.brake = flag(brake)
+    s.motor = flag(feed && !brake)
+    if s.motor > 0.0 && s.start == 0.0 { s.start = s.time }
+    if brake {
+        s.speed = 0.0
+        s.whip = 0.0
+        if s.reach >= 152.4 && s.reach <= 192.5 && s.pitch < -0.32 && s.caught == 0.0 {
+            s.caught = 1.0
+            bits = bits | DRAWER
+            s.supports = (s.supports.to_u32() | 4).to_f64()
+        }
+        return bits
+    }
+    if s.caught > 0.0 {
+        if feed {
+            s.slack = max(0.0, s.slack - 1.0)
+            s.caught += 1.0
+            if s.caught > 24.0 {
+                s.caught = 0.0
+                s.vault = 1.0
+                s.folded = 0.0
+                s.speed = 87.0
+                return bits | VAULT
+            }
+            return bits
+        }
+        if s.pitch > -0.76 { return bits }
+        s.caught = 0.0
+    }
+    if !feed && s.folded > 0.0 && s.whip == 0.0 {
+        s.whip = 1.0
+        bits = bits | SPRING
+    }
+    if s.whip > 0.0 {
+        s.speed = -min(485.0, max(-s.speed + 16.0, 202.0))
+    } else if feed {
+        // A quick tap can interrupt a normal rewind. An actual whip needs the brake.
+        if s.speed < 0.0 { s.speed = 0.0 }
+        let top = if s.block > 0.0 { 13.0 } else { 33.0 + s.vault * 62.0 }
+        s.speed += (top - s.speed) * 0.24
+    } else {
+        if s.speed > 0.0 { s.speed = 0.0 }
+        s.speed = max(-295.0, s.speed - (0.88 + s.length * 0.004 + max(-s.speed, 0.0) * 0.014))
+    }
+    let last = s.length
+    s.length = clamp(s.length + s.speed / RATE, 0.0, LENGTH)
+    if s.length == LENGTH && last != LENGTH { bits = bits | STOP }
+    if s.length == LENGTH || s.length == 0.0 { s.speed = 0.0 }
+    if s.length < last {
+        s.lost_cm += last - s.length
+        s.slack = max(0.0, s.slack - (last - s.length) * 1.5)
+    }
+    bits
+}
+
+// Returns an unambiguous sound/caption event on first contact and again
+// when the returning hook tags the lip.
+priv fn chime(mut s: Run) -> u32 {
+    s.touched = 1.0
+    s.rim = 1.0
+    if s.ringing > 0.0 { return 0 }
+    s.ringing = 54.0
+    s.bells += 1.0
+    MUG
+}
+
+priv fn consequences(mut s: Run) -> u32 {
+    let bits: u32 = 0
+    s.span_best = max(s.span_best, s.reach)
+    s.farthest = max(s.farthest, s.reach)
+    s.chapter = if s.reach < 142.0 { 0.0 } else if s.reach < 330.0 { 1.0 } else { 2.0 }
+    if s.ringing > 0.0 { s.ringing -= 1.0 }
+    if s.block > 0.0 {
+        if s.blocked_for == 0.0 && s.block != 2.0 { bits = bits | TAP }
+        s.blocked_for += 1.0
+    } else {
+        s.blocked_for = 0.0
+    }
+    if s.reach > 245.0 && s.reach < 330.0 && s.cuff == 0.0 && s.tip < -21.0 {
+        s.strain = min(2.0, s.strain + 0.01)
+    } else {
+        s.strain = max(0.0, s.strain - 0.023)
+    }
+    let load = max(s.slack, s.strain * 11.0)
+    if load >= 5.5 && s.crease < 0.5 { bits = bits | WARN }
+    s.crease = min(1.0, load / 11.0)
+    if load > 11.0 && s.folded == 0.0 {
+        s.folded = 1.0
+        bits = bits | BUCKLE
+    }
+    if load < 3.0 { s.folded = 0.0 }
+    if load > 20.0 && s.whip == 0.0 && s.brake < 1.0 {
+        s.whip = 1.0
+        bits = bits | SPRING
+    }
+
+    // Touch mutes the beeper. A full click requires a downward load with
+    // the length secured. The red line is the actual untraveled distance.
+    let down = s.reach >= s.goal && s.reach <= s.goal + 15.0 && s.tip <= BAR + 0.18
+    if down {
+        if s.quiet == 0.0 { bits = bits | MUTED }
+        s.quiet = 1.0
+        s.silence += 1.0
+        let target = if s.brake > 0.0 && s.pitch < -0.24 && s.handle == 0.0 {
+            1.08
+        } else { 0.27 + 0.28 * clamp(-s.pitch, 0.0, 1.0) }
+        s.pressure += clamp(target - s.pressure, -0.08, 0.017)
+        if s.pressure >= 1.0 {
+            s.won = 1.0
+            s.pressure = 1.0
+            bits = bits | CLICK
+        }
+    } else {
+        if s.quiet > 0.0 { bits = bits | MISSED }
+        s.pressure = max(s.pressure - 0.082, 0.0)
+        s.quiet = 0.0
+        s.silence = 0.0
+    }
+
+    if s.length == 0.0 {
+        if s.span_best >= 18.0 {
+            bits = bits | LOST
+            s.runs += 1.0
+        }
+        s.span_best = 0.0
+        s.strain = 0.0
+        s.handle = 0.0
+        s.loop_lift = 0.0
+        s.whip = 0.0
+        s.slack = 0.0
+        s.touched = 0.0
+        s.supports = 0.0
+        s.caught = 0.0
+        s.vault = 0.0
+    }
+    bits
+}

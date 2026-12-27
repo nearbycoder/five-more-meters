@@ -1,0 +1,22 @@
+{
+  "name": "five-more-meters",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "A single-player spring-steel comedy in a dawn bedroom. Built with Blood and WebAssembly.",
+  "scripts": {
+    "build": "./tools/blood.sh build && node tools/bridge.mjs",
+    "dev": "node tools/serve.mjs",
+    "check": "./tools/blood.sh check && ./tools/blood.sh lint",
+    "test": "./tools/blood.sh test && npm run build && node --test tests/*.test.mjs",
+    "test:web": "node tests/player.mjs",
+    "trailer": "node tools/trailer.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "6.0.0",
+    "@fontsource-variable/fraunces": "6.0.1",
+    "@fontsource/ibm-plex-mono": "6.0.1",
+    "playwright": "1.66.1"
+  }
+}

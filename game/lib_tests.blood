@@ -1,0 +1,77 @@
+namespace snooze
+
+test "the brake arrests the motor" {
+    let s = Run {}
+    for _i in 0..90 { let _e = step(mut s, 0.0, 1, 0) }
+    let before = s.length
+    assert before > 15.0
+    for _i in 0..90 { let _e = step(mut s, 0.0, 1, 1) }
+    assert s.length == before && s.brake > 0.0
+}
+
+test "zero feed rests on the pillow and repeated idle is stable" {
+    let s = Run {}
+    for _i in 0..100 { let _e = step(mut s, 0.0, 0, 0) }
+    assert s.length == 0.0 && s.runs == 0.0 && s.reach == 0.0
+}
+
+test "fast motion sends a greater wave than a gradual lift" {
+    let fast = Run {}
+    let slow = Run {}
+    for i in 0..12 {
+        drive(mut fast, 1.0)
+        drive(mut slow, i.to_f64() / 110.0)
+    }
+    assert fast.pulse > 0.48
+    assert slow.pulse == 0.0
+}
+
+test "neutral feed reaches mug, warns, folds and snaps to the pillow" {
+    let s = Run {}
+    let seen: u32 = 0
+    for _i in 0..600 {
+        let e = step(mut s, 0.0, 1, 0)
+        if e & BUCKLE > 0 { assert seen & WARN > 0 }
+        if e & SPRING > 0 { assert seen & BUCKLE > 0 }
+        seen = seen | e
+        if e & LOST > 0 { break }
+    }
+    assert s.runs == 1.0 && s.length == 0.0
+    assert seen & MUG > 0 && s.bells == 1.0 && seen & SPRING > 0
+}
+
+test "cuff follows the fan on a 660 tick period" {
+    let s = Run {}
+    let _e = step(mut s, 0.0, 0, 0)
+    let y = s.sleeve
+    for _i in 0..660 { let _f = step(mut s, 0.0, 0, 0) }
+    assert std.f64.abs(y - s.sleeve) < 0.0000001
+}
+
+test "drive can be saved with a brake after a spring trip" {
+    let s = Run {}
+    for _i in 0..600 {
+        let e = step(mut s, 0.0, 1, 0)
+        if e & SPRING > 0 { break }
+    }
+    let _f = step(mut s, 0.0, 0, 0)
+    let before = s.length
+    let save = step(mut s, 1.0, 0, 1)
+    assert save & SAVED > 0 && s.whip == 0.0
+    for _i in 0..100 { let _g = step(mut s, 1.0, 0, 1) }
+    assert s.length == before && s.reach > 87.5 && s.folded == 0.0
+}
+
+test "full run with only pitch, feed and brake" {
+    let s = Run {}
+    for i in 0..2200 {
+        let target: f64 = if i < 620 { 0.86 } else if i < 822 { 0.49 }
+            else if i < 1258 { 1.0 } else if i < 1405 { 0.49 }
+            else if i < 1828 { 1.0 } else { -0.74 }
+        let e = step(mut s, target, 1, if i < 1828 { 0 } else { 1 })
+        assert s.length <= LENGTH && s.reach <= s.length + 0.001
+        if e & CLICK > 0 { break }
+    }
+    assert s.won > 0.0 && s.quiet > 0.0
+    assert s.pressure == 1.0 && s.reach >= 480.0
+}
