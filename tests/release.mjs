@@ -30,7 +30,11 @@ async function verifyRelease(){
     assert.equal(r.status,200,url.href)
     assert.equal(r.headers.get('access-control-allow-origin'),'*',path)
     const type=mime[extname(path)]
-    if(type)assert.equal(r.headers.get('content-type')?.split(';')[0],type,path)
+    // Pages sends audio/mp3. Verify both that and our local audio/mpeg
+    // against the actual decoded voice signal in playMedia below.
+    const servedType=r.headers.get('content-type')?.split(';')[0]
+    if(type==='audio/mpeg')assert(['audio/mpeg','audio/mp3'].includes(servedType),path)
+    else if(type)assert.equal(servedType,type,path)
     const build=await readFile('docs/'+path)
     const deployed=Buffer.from(await r.arrayBuffer())
     assert(build.equals(deployed),'Build mismatch at '+url.href)
