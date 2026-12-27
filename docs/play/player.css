@@ -323,3 +323,11 @@ body:not([data-scene=play],[data-scene=end]) :is(#voice,#sub){display:none}
   [data-scene=won] #contents p{font-size:14px}
   [data-scene=won] #contents .btn{font-size:14px}
 }
+.coffee{display:none}
+[data-scene="title"] .coffee{display:inline-flex;align-items:center;gap:.45em;min-height:40px;align-self:center;margin-right:auto;padding:0 14px;border-radius:2em;background:#111927db;color:#fff2da;font-size:14px;font-weight:700;white-space:nowrap}
+.coffee svg{color:var(--gold)}
+.coffee:hover{background:#3a4757}
+@media(max-width:540px),(max-height:440px){[data-scene="title"] .coffee{min-height:36px;font-size:12px;padding:0 10px}}
+@media(min-aspect-ratio:1/1) and (max-width:900px) and (max-height:680px){
+  #title{top:calc(var(--s-top) + 52px);width:min(41vw,56vh)}
+}

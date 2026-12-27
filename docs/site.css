@@ -123,7 +123,7 @@ nav a svg,.media-links a svg{width:1.08em;height:1.08em}
 .medallion svg{width:60%;height:60%;fill:#fff3c4}
 footer{background:#0c1522;padding-block:35px;color:#f5deb5}
 footer>div{font-size:clamp(17px,1.55vw,24px)}
-footer nav{gap:clamp(18px,2.3vw,36px);font-size:clamp(14px,1vw,19px)}
+footer nav{flex-wrap:wrap;justify-content:center;gap:clamp(18px,2.3vw,36px);font-size:clamp(14px,1vw,19px);row-gap:0}
 body:has(dialog[open]){overflow:hidden}
 dialog{padding:0;border:0;max-height:94dvh}
 dialog::backdrop{background:#060c18de;backdrop-filter:blur(8px)}
