@@ -2,7 +2,7 @@
 
 [![A yellow tape measure stretches over a mug toward the red snooze button of an alarm clock](docs/media/cover.jpg)](https://nearbycoder.github.io/five-more-meters/play/)
 
-**[Play in your browser](https://nearbycoder.github.io/five-more-meters/play/)** · [The room](https://nearbycoder.github.io/five-more-meters/) · [Gameplay trailer](https://nearbycoder.github.io/five-more-meters/media/trailer.mp4) · [English captions](https://nearbycoder.github.io/five-more-meters/media/trailer.en.vtt)
+**[Play in your browser](https://nearbycoder.github.io/five-more-meters/play/)** · [The room](https://nearbycoder.github.io/five-more-meters/) · [720p trailer](https://nearbycoder.github.io/five-more-meters/media/trailer-720.mp4) · [1080p original](https://nearbycoder.github.io/five-more-meters/media/trailer.mp4) · [English captions](https://nearbycoder.github.io/five-more-meters/media/trailer.en.vtt)
 
 The alarm is 4.80 meters away. You have five meters of spring steel and absolutely no intention of getting up.
 
@@ -76,7 +76,7 @@ npm run test:release
 * Native Blood tests and Node tests exercise the shipped WASM, successful and failed runs, the handle route, fan phase, replay, arclength accounting, restores and random controls.
 * The player suite drives the real UI with pointer events, key presses, Chromium multi-touch input and a simulated standard gamepad. It verifies a byte match with the compiled module, plays through the ending, exercises saved runs and launches a cross-origin frame with storage blocked. Its recording clock advances animation time without editing game state. The suite also removes the Blood module and checks that the game cannot start.
 * The site suite checks layouts, gallery and secrets, playback and seeking, caption cues, CORS, byte ranges and a direct launch. The real-time suite plays by watching the on-screen meter at normal browser speed.
-* The release suite compares the bytes of every public file with this checkout. A page on a separate origin plays the movie, measures decoded audio, seeks to the mug strike, reads its English caption and plays the standalone [voice preview](https://nearbycoder.github.io/five-more-meters/voice/stop-time.mp3).
+* The release suite compares the bytes of every public file with this checkout. A page on a separate origin plays both movies, measures decoded audio, seeks to the mug strike, checks for a single English caption and plays the standalone [voice preview](https://nearbycoder.github.io/five-more-meters/voice/stop-time.mp3).
 * Set `TEST_URL=https://nearbycoder.github.io/five-more-meters/` to run against the public release. Set `SHOTS` to an output directory for inspection. Set `ENGINE=webkit` or `ENGINE=firefox` with the matching Playwright browser installed to check another engine. The two simultaneous touch tests use the Chromium protocol.
 
 ## Capture the release media
@@ -89,6 +89,22 @@ npm run trailer
 The [camera inputs](tools/footage.mjs) control the same player that ships. Each shot uses the real canvas or a full gameplay screenshot. The [edit](tools/trailer.mjs) controls shot boundaries, editorial crops, retiming and the title card. The [mix](tools/soundtrack.mjs) builds the WebVTT file, ducks the original score and measures the final output. Trailer production needs FFmpeg with libx264, AAC, mov_text and loudnorm. Use `npm run trailer -- --remix` to keep the picture cut in the ignored working directory and rebuild the soundtrack.
 
 For a release, publish the contents of `docs/` at any subpath. Keep `play/` intact, serve WASM as `application/wasm`, and support byte ranges and cross-origin GET requests for the video and caption files. The player can be framed with `allow="autoplay; fullscreen; gamepad"`. It never navigates the top window.
+
+## Stream the trailer
+
+**Watch trailer** opens the 720p version. The native controls handle play, pause, volume, seeking, captions and fullscreen. **Download original (1080p)** keeps the first release available in full quality. A transcript and a WebVTT download are under the player.
+
+Run these from the repository root after `npm ci` with FFmpeg, FFprobe and Chromium installed. The first command takes the existing film as input. It only replaces `docs/media/trailer-720.mp4`.
+
+```sh
+npm run trailer:web
+npm run test:trailer
+npm run test:stream
+```
+
+The [encoder](tools/web-trailer.sh) scales the original to 1280 × 720 at 30 fps, then uses two-pass H.264 High Profile 3.1 with 4:2:0 chroma and a fast-start MP4 container. It limits the opening shot’s bandwidth while images load, places keyframes on cuts and keeps gaps under two seconds. The stereo AAC is copied directly. The 720p player uses the [original WebVTT](docs/media/trailer.en.vtt) as its sole caption source. The 1080p download keeps its embedded English subtitles.
+
+The [file test](tests/trailer.mjs) checks video timing, bitrate, seek points, AAC packets and timestamps, and all 19 cues. The [stream test](tests/stream.mjs) plays the entire film on a cold Chromium phone viewport at 512 KiB/s and 90 ms added latency. It checks rebuffering, stereo output and caption changes, then seeks on a second cold connection. Use `TEST_URL=https://nearbycoder.github.io/five-more-meters/ npm run test:stream` to test the public player.
 
 ## Credits
 

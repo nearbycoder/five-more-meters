@@ -117,10 +117,23 @@ async function essentials(touch){
     const v=document.querySelector('#film')
     return v.currentTime>.11&&v.readyState>=2&&v.textTracks[0]?.cues?.length>14
   },null,{timeout:30000})
-  const data=await video.evaluate(v=>({duration:v.duration,videoWidth:v.videoWidth,cues:v.textTracks[0].cues.length,
-    mode:v.textTracks[0].mode,playing:!v.paused,error:v.error?.message||null}))
-  assert(!data.error&&data.playing&&data.duration>=47.9&&data.duration<48.2&&data.videoWidth===1920,JSON.stringify(data))
-  assert.equal(data.mode,'showing')
+  const data=await video.evaluate(v=>({
+    duration:v.duration,width:v.videoWidth,height:v.videoHeight,src:v.currentSrc,
+    cues:v.querySelector('track').track.cues.length,
+    native:v.controls&&v.hasAttribute('playsinline')&&!document.fullscreenElement,
+    shown:[...v.textTracks].filter(t=>t.mode==='showing').map(t=>t.label),
+    playing:!v.paused,error:v.error?.message||null
+  }))
+  assert(!data.error&&data.playing&&data.native&&Math.abs(data.duration-48)<.1,JSON.stringify(data))
+  assert.deepEqual([data.width,data.height],[1280,720])
+  assert.equal(data.src,new URL('media/trailer-720.mp4',base).href)
+  assert.deepEqual(data.shown,['English'])
+  const master=p.getByRole('link',{name:'Download original (1080p)'})
+  assert.equal(await master.evaluate(el=>el.href),new URL('media/trailer.mp4',base).href)
+  assert(await master.evaluate(el=>el.hasAttribute('download')))
+  assert.equal(await p.locator('.hero-links [data-film]').getAttribute('href'),'./media/trailer.mp4')
+  assert.equal(await p.locator('#cinema .media-links a[download]').last().getAttribute('href'),'./media/trailer.en.vtt')
+  assert(await p.locator('#cinema').evaluate(el=>el.scrollWidth<=el.clientWidth))
   const speeds=await video.evaluate(v=>Array.from(v.textTracks[0].cues,cue=>
     cue.text.length/(cue.endTime-cue.startTime)))
   assert.equal(speeds.length,19)
@@ -128,6 +141,10 @@ async function essentials(touch){
   await video.evaluate(v=>v.currentTime=32.63)
   await p.waitForFunction(()=>document.querySelector('#film').textTracks[0].activeCues?.[0]?.text.includes('mug rings'))
   await shot(p,touch?'film-phone':'film')
+  // A user's CC choice must survive subsequent playing events after a seek.
+  await video.evaluate(v=>{v.pause();v.querySelector('track').track.mode='disabled';v.currentTime=13;return v.play()})
+  await p.waitForFunction(()=>document.querySelector('#film').currentTime>13.05)
+  assert.equal(await video.evaluate(v=>[...v.textTracks].filter(t=>t.mode==='showing').length),0)
   await hit('#cinema [data-close]')
   assert(await video.evaluate(v=>v.paused))
   const source=await p.locator('#top .source').getAttribute('href')
@@ -140,7 +157,7 @@ async function essentials(touch){
   console.log('✓',touch?'Tap':'Desktop','eggs, guide, gallery, playback, seeking, '+data.cues+' caption cues, direct Play')
 }
 async function media(){
-  const paths=['play/blade.wasm','art/knight.svg','media/cover.jpg','media/social.jpg','media/nightstand.jpg','media/laundry.jpg','media/clock.jpg','media/crease.jpg','media/trailer.en.vtt','media/trailer.mp4','voice/stop-time.mp3']
+  const paths=['play/blade.wasm','art/knight.svg','media/cover.jpg','media/social.jpg','media/nightstand.jpg','media/laundry.jpg','media/clock.jpg','media/crease.jpg','media/trailer.en.vtt','media/trailer.mp4','media/trailer-720.mp4','voice/stop-time.mp3']
   for(const path of paths){
     const r=await fetch(new URL(path,base),{headers:{Origin:'https://games.nearbycoder.com'}})
     assert.equal(r.status,200,path)
@@ -152,8 +169,10 @@ async function media(){
     if(path.endsWith('.mp4')){
       assert.match(r.headers.get('content-type'),/^video\/mp4/)
       assert(served.indexOf('moov')>=0&&served.indexOf('moov')<served.indexOf('mdat'),'Fast start MP4')
-      const part=await fetch(new URL(path,base),{headers:{Range:'bytes=250-284'}})
+      const part=await fetch(new URL(path,base),{headers:{Origin:'https://games.nearbycoder.com',Range:'bytes=250-284'}})
       assert.equal(part.status,206)
+      assert.equal(part.headers.get('access-control-allow-origin'),'*')
+      assert.equal(part.headers.get('content-range'),'bytes 250-284/'+local.length)
       assert(Buffer.from(await part.arrayBuffer()).equals(local.subarray(250,285)))
     }
     if(path.endsWith('.vtt'))assert.match(r.headers.get('content-type'),/^text\/vtt/)

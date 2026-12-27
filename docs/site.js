@@ -8,14 +8,12 @@ document.querySelector('.yardstick').innerHTML=Array.from({length:34},(_,i)=>'<s
 
 // Native modal focus and escape behavior work for keyboard, mouse and touch.
 const movie=$('film')
-// WebKit may prefer a container subtitle stream with no loaded cues. Pick
-// the complete WebVTT track once, then leave the viewer's CC choice alone.
+// The streaming copy uses one external caption track. Select it once
+// and respect subsequent changes through the native CC controls.
 movie.addEventListener('playing',()=>{
   const english=movie.querySelector('track').track
-  if(english.mode!=='showing'){
-    for(const track of movie.textTracks)if(track!==english)track.mode='disabled'
-    english.mode='showing'
-  }
+  for(const track of movie.textTracks)if(track!==english&&track.mode==='showing')track.mode='disabled'
+  english.mode='showing'
 },{once:true})
 function watch(){
   $('cinema').showModal()

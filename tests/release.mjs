@@ -46,14 +46,14 @@ async function verifyRelease(){
   }))
   console.log('✓ All '+paths.length+' deployed assets match byte for byte ('+total+' bytes)')
 }
-async function playMedia(){
+async function playMedia(file,width,height){
   const b=await browser(process.env.ENGINE)
   try{
     const p=await b.newPage()
     const errors=[]
     p.on('pageerror',e=>errors.push(e.message))
     await p.goto(origin)
-    await p.evaluate(url=>{
+    await p.evaluate(([url,file])=>{
       const video=document.querySelector('video')
       const line=document.querySelector('audio')
       const track=document.createElement('track')
@@ -63,8 +63,11 @@ async function playMedia(){
       track.srclang='en'
       track.src=new URL('media/trailer.en.vtt',url)
       video.append(track)
-      video.addEventListener('playing',()=>{track.track.mode='showing'},{once:true})
-      video.src=new URL('media/trailer.mp4',url)
+      video.addEventListener('playing',()=>{
+        for(const other of video.textTracks)if(other!==track.track)other.mode='disabled'
+        track.track.mode='showing'
+      },{once:true})
+      video.src=new URL('media/'+file,url)
       line.src=new URL('voice/stop-time.mp3',url)
       const context=new AudioContext()
       window.audioStatus=()=>[context.state,context.currentTime,window.peak(),video.currentTime,line.currentTime,
@@ -89,7 +92,7 @@ async function playMedia(){
         sources[index-1].getByteFrequencyData(frequencies)
         return Math.max(...frequencies)
       }
-    },base.href)
+    },[base.href,file])
     await p.click('button')
     if(process.env.DEBUG){
       await p.waitForTimeout(1300)
@@ -105,12 +108,14 @@ async function playMedia(){
       v.currentTime=32.7
       return info
     })
-    assert.deepEqual(info.slice(0,2),[1920,1080])
+    assert.deepEqual(info.slice(0,2),[width,height])
     assert(Math.abs(info[2]-48)<.1)
     await p.waitForFunction(()=>{
       const v=document.querySelector('video')
       return !v.seeking&&v.textTracks[0].activeCues?.[0]?.text.includes('mug rings')
     })
+    assert.equal(await p.evaluate(()=>[...document.querySelector('video').textTracks]
+      .filter(t=>t.mode==='showing'&&t.activeCues?.length).length),1)
     await p.click('button')
     if(process.env.DEBUG){
       await p.waitForTimeout(750)
@@ -121,12 +126,13 @@ async function playMedia(){
     assert.equal(await p.evaluate(()=>window.decodeError),undefined)
     assert(Math.abs(await p.evaluate(()=>document.querySelector('audio').duration)-5.13)<.16)
     assert.deepEqual(errors,[])
-    console.log('✓ Cross-origin trailer, decoded audio, seek, English caption and standalone voice')
+    console.log('✓ Cross-origin '+file+', decoded audio, seek, single English caption and standalone voice')
   } finally {await b.close()}
 }
 try{
   await verifyRelease()
-  await playMedia()
+  await playMedia('trailer-720.mp4',1280,720)
+  await playMedia('trailer.mp4',1920,1080)
 }finally{
   client.close()
   host.server?.close()

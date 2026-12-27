@@ -1,6 +1,6 @@
 {
   "name": "five-more-meters",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -12,6 +12,9 @@
     "test": "./tools/blood.sh test && npm run build && node --test tests/*.test.mjs",
     "test:web": "node tests/player.mjs",
     "trailer": "node tools/trailer.mjs",
+    "trailer:web": "./tools/web-trailer.sh",
+    "test:trailer": "node tests/trailer.mjs",
+    "test:stream": "node tests/stream.mjs",
     "stills": "node tools/stills.mjs",
     "test:site": "node tests/site.mjs",
     "test:real": "node tests/realtime.mjs",

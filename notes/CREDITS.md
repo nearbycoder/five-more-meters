@@ -19,7 +19,7 @@ OpenAI Sound generated the original music, ambience, effects and the fictional m
 | [24 game lines](../docs/voice) | The [caption and duration table](../docs/play/lines.js) and [story director](../docs/play/story.js) select speech at runtime |
 | [Seven film lines](../docs/takes) | The selected voice clips used in [the mix](../tools/soundtrack.mjs) along with the in-game line “The tape says five. The clock says no.” |
 
-Audio was reviewed by ear, edited, faded and levelled with FFmpeg, then encoded to MP3 for web use. Game audio goes through separate music, effects and speech buses. The trailer is H.264 video with stereo AAC, internal English timed text and a [WebVTT sidecar](../docs/media/trailer.en.vtt). The source clips in this repository are sufficient to re-edit the finished mix.
+Audio was reviewed by ear, edited, faded and levelled with FFmpeg, then encoded to MP3 for web use. Game audio goes through separate music, effects and speech buses. The [original 1080p trailer](../docs/media/trailer.mp4) is H.264 video with stereo AAC, internal English timed text and a [WebVTT sidecar](../docs/media/trailer.en.vtt). The [720p edition](../docs/media/trailer-720.mp4) uses the same film, an unchanged copy of the AAC audio and the external captions. The source clips in this repository are sufficient to re-edit the finished mix.
 
 The [media grant](../MEDIA-LICENSE.md) covers original media to the extent applicable. See also the [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) and [Service Terms](https://openai.com/policies/service-terms/).
 
