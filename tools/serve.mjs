@@ -5,7 +5,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url'
 
 export function serve(port=0, root=fileURLToPath(new URL('../docs/',import.meta.url))) {
   root = resolve(root)
-  const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.mp4':'video/mp4','.wasm':'application/wasm','.mp3':'audio/mpeg','.json':'application/json','.vtt':'text/vtt','.woff2':'font/woff2','.jpg':'image/jpeg','.png':'image/png'}
+  const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.mp4':'video/mp4','.wasm':'application/wasm','.mp3':'audio/mpeg','.json':'application/json','.vtt':'text/vtt','.woff2':'font/woff2','.jpg':'image/jpeg','.png':'image/png','.webmanifest':'application/manifest+json'}
   const server = createServer(async (req,res)=>{
     try {
       const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\/five-more-meters(?=\/)/,'')
