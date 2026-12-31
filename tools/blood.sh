@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 root="$PWD"
-version=0.0.24
+version=0.0.28
 if [ -z "${BLOOD_BIN:-}" ]; then
   BLOOD_BIN="$HOME/.blood/toolchains/v$version/blood"
   if [ ! -x "$BLOOD_BIN" ]; then BLOOD_BIN=blood; fi

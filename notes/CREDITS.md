@@ -1,6 +1,6 @@
 # Production credits
 
-**Five More Meters** is an original game from nearbycoder, made with OpenAI Codex. The simulation was written for [Blood](https://blood-lang.org/) 0.0.24. Canvas 2D, semantic HTML, standard browser controls and Web Audio handle presentation. The deployed site has no runtime package dependencies, third-party trackers or remote font services.
+**Five More Meters** is an original game from nearbycoder, made with OpenAI Codex. The simulation was written for [Blood](https://blood-lang.org/) 0.0.28. Canvas 2D, semantic HTML, standard browser controls and Web Audio handle presentation. The deployed site has no runtime package dependencies, third-party trackers or remote font services.
 
 ## Pictures
 

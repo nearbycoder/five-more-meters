@@ -42,7 +42,7 @@ Open [the site](http://localhost:4880/five-more-meters/) or [the player](http://
 
 ## Build from Blood
 
-Install [Blood](https://blood-lang.org/) **0.0.24**, Clang and LLVM's `wasm-ld`. The tested macOS toolchain uses LLVM and LLD 22. The [build script](tools/blood.sh) looks under `~/.blood/toolchains/v0.0.24`, then on PATH. You can also set `BLOOD_BIN`, `BLOOD_CC` and `BLOOD_WASM_LD` to absolute executable paths. The compiler store is private to this checkout under the user's cache directory.
+Install [Blood](https://blood-lang.org/) **0.0.28**, Clang and LLVM's `wasm-ld`. The tested macOS toolchain uses LLVM and LLD 22. The [build script](tools/blood.sh) looks under `~/.blood/toolchains/v0.0.28`, then on PATH. You can also set `BLOOD_BIN`, `BLOOD_CC` and `BLOOD_WASM_LD` to absolute executable paths. The compiler store is private to this checkout under the user's cache directory.
 
 ```sh
 npm ci
